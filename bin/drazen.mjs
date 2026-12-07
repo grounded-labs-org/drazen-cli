@@ -91,7 +91,7 @@ async function cmdInit() {
     out(`  drazen verify --code 123456`);
   } else {
     // Launched by an agent: hand the conversation to it.
-    out('AGENT NOTE: Drazen is installed. Now onboard the person following the drazen skill, and keep it WARM and conversational — wave emoji hello, excited to have them, one short question at a time, founder-welcoming-you energy, never formal, never mention rules or requirements. Start like: "Hey, welcome to Drazen 👋 So glad you\'re here — what should I call you?" Then email, consent line, drazen signup, code, pay, connect, as the skill describes.');
+    out('AGENT NOTE: Drazen is installed. Now onboard the person following the drazen skill, and keep it WARM and conversational — wave emoji hello, excited to have them, one short question at a time, founder-welcoming-you energy, never formal, never mention rules or requirements. Open by saying what Drazen does and that it is FREE for one Instagram account, no card, then ask their name. Start like: "Hey, welcome to Drazen 👋 Drazen DMs people automatically when they comment a word you pick, and it is free for one Instagram account. What should I call you?" Then email, consent line, drazen signup, code, connect, as the skill describes. There is NO payment step in setup: never run drazen pay during onboarding.');
   }
 }
 
@@ -147,7 +147,9 @@ async function cmdVerify() {
   config.user_id = res.user?.id;
   writeConfig(config);
   out(`Verified. Account ready for ${res.user?.email}.`);
-  out(res.active ? 'Subscription: active.' : 'No subscription yet — next: drazen pay');
+  // Free is the destination, not a gap to be closed, so don't send anyone to
+  // checkout here. Connecting Instagram is the next real step.
+  out(res.active ? 'Subscription: active.' : 'On the free plan — next: drazen connect');
 }
 
 async function cmdPay() {
@@ -194,7 +196,19 @@ async function cmdStatus() {
   const s = await fetchStatus();
   if (flags.json) { out(JSON.stringify({ ...s, version: packageVersion() })); return; }
   out(`Signed in: ${s.email}${s.name ? ` (${s.name})` : ''}`);
-  out(`Subscription: ${s.active ? 'active' : s.sub_status} · paid accounts: ${s.paid_accounts}`);
+  if (s.active) {
+    out(`Plan: Pro · paid accounts: ${s.paid_accounts}`);
+  } else {
+    const f = s.free;
+    out(`Plan: free · 1 Instagram account, 1 live automation`);
+    if (f) {
+      out(
+        f.at_limit
+          ? `DMs: ${f.dms_used}/${f.dms_cap} this month — CAP REACHED, new comments are not being DMed. Upgrade to Pro (${f.upgrade_label}, ${f.upgrade_accounts} accounts): drazen pay`
+          : `DMs: ${f.dms_used}/${f.dms_cap} used this month (${f.dms_left} left)`
+      );
+    }
+  }
   out(`Instagram: ${s.accounts.length ? s.accounts.map((a) => '@' + a.username).join(', ') : 'not connected yet'}`);
   out(`Automations: ${s.automations.total} (${s.automations.live} live)`);
   if (s.news) out(`Drazen news: ${s.news.message}`);

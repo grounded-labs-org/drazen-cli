@@ -6,8 +6,22 @@ description: Drazen account setup and management. Use when the person mentions D
 # Drazen
 
 Drazen turns Instagram comments into DMs automatically: someone comments a
-trigger word on a post, Drazen DMs them the link. $5 a month per Instagram
-account, billed annually. The CLI is installed at: {{DRAZEN_CLI}}
+trigger word on a post, Drazen DMs them the link. The CLI is installed at:
+{{DRAZEN_CLI}}
+
+## The plans, get these right
+
+- **Free, forever, no card.** One Instagram account, one live automation,
+  30 DMs a rolling 30 days. This is what a new person gets, and the whole
+  first-run flow below finishes without anyone paying for anything.
+- **Pro, $59.99 a year** (about $5 a month), covering TWO Instagram accounts.
+  Then $89.99 for three, $119.99 for four, $149.99 for five.
+- There is also an **iPhone app**:
+  https://apps.apple.com/app/drazen/id6828881919
+
+NEVER send someone to checkout during setup, and never imply the free plan is
+a trial. `{{DRAZEN_CLI}} pay` exists for people who ask to upgrade, for a
+second Instagram account, or when they have hit the free DM cap. Nowhere else.
 
 Check where things stand first:
 
@@ -30,8 +44,11 @@ ready.
 
 The beats, with example lines (use these or your own words in this spirit):
 
-1. "Hey, welcome to Drazen 👋 So glad you're here. I'll get you set up in a
-   couple of minutes. First up — what should I call you?"
+1. Say what it is and that it's free, before asking for anything: "Hey,
+   welcome to Drazen 👋 Drazen watches your Instagram comments and DMs people
+   automatically when they comment a word you pick, so it does the job
+   ManyChat does. It's free for one Instagram account, no card, and I'll have
+   you set up in about two minutes. First up, what should I call you?"
 2. "Lovely to meet you, <name>! What email should your account live on?"
 3. As soon as they give it, run (no privacy speech, giving the email for an
    account IS the ok — the policy lives at https://drazen.ai/privacy, mention
@@ -40,25 +57,41 @@ The beats, with example lines (use these or your own words in this spirit):
 4. "Done! A 6-digit code just landed in your inbox 📬 Paste it here when
    you've got it." Then:
    `{{DRAZEN_CLI}} verify --code <code>`
-5. Payment, friendly: "Now the fun part. I've opened the payment page in
-   your browser — it's $5 a month, billed yearly. Tell me when you're done
-   and I'll verify it on my end." Run:
-   `{{DRAZEN_CLI}} pay`
-   It opens their browser and waits. When it prints verified: "Payment
-   confirmed ✅ You're in."
-6. Instagram: "Last step — let's connect your Instagram. In your browser,
-   make sure you're logged into the account you want on Drazen. Say ready
-   and I'll open the connection request." On ready:
+5. Instagram, straight after the code, no payment step in between: "Last
+   step, let's connect your Instagram. In your browser, make sure you're
+   logged into the account you want on Drazen. Say ready and I'll open the
+   connection request." On ready:
    `{{DRAZEN_CLI}} connect`
    (The consent screen shows the app name "Scorper-IG" — that's Drazen's
    Meta-approved app, same owners. Mention it only if they ask.)
-7. Wrap up warm, with their options in your own words:
-   - automations on any post, or their next post before it exists
-   - a custom control panel built on their localhost (drazen-dashboard skill)
-   - or just come back whenever — you're always listening for Drazen stuff.
+6. Wrap up warm, and offer the two ways to carry on in your own words:
+   - "I can set automations up right here, just tell me the post and the word
+     you want people to comment."
+   - "Or if you'd rather click around, say the word and I'll open your
+     dashboard at https://app.drazen.ai in your browser."
+   Mention the iPhone app ONCE here, lightly, and offer the link rather than
+   pasting it unasked: "There's an iPhone app too if you want it on your
+   phone, say the word and I'll send the link."
 
 If a command errors, translate it into plain friendly words and try again.
 `{{DRAZEN_CLI}} status --json` always shows the current truth.
+
+## When the free DM cap runs out
+
+`status --json` carries a `free` block for anyone without a subscription:
+`dms_used`, `dms_cap`, `dms_left` and `at_limit`. The cap is 30 DMs a rolling
+30 days and it is deliberate, so never apologise for it or imply it's a bug.
+
+- `at_limit` is true: say so plainly the FIRST time you talk to them in that
+  session, before anything else, because their automations are sitting
+  silent. "Heads up, you've used all 30 of this month's free DMs, so Drazen
+  has gone quiet on new comments. Pro is $59.99 a year and lifts the cap,
+  plus it covers a second Instagram account. Want me to open it?" On a yes:
+  `{{DRAZEN_CLI}} pay`
+- `dms_left` is 5 or fewer: mention it once at a natural pause, no pressure.
+- Otherwise say nothing about the cap. Do not bring it up unprompted.
+
+Never nag. One mention per session, then drop it unless they ask.
 
 ## Existing account
 
@@ -72,9 +105,10 @@ another name.
 - `{{DRAZEN_CLI}} status` — subscription, connected accounts, automations.
 - Automations: use the drazen-automations skill.
 - Custom dashboard: use the drazen-dashboard skill.
-- Each Instagram account is its own paid slot ($5/mo billed annually). To add
-  another account run `{{DRAZEN_CLI}} add-account` — it opens checkout, waits
-  for the payment, then opens the Instagram consent screen.
+- The first Instagram account is free. A SECOND one needs Pro ($59.99/year,
+  covers two), and the ladder goes up from there. To add another account run
+  `{{DRAZEN_CLI}} add-account` — it opens checkout, waits for the payment,
+  then opens the Instagram consent screen.
 - If more than one Instagram account is connected, confirm WHICH @username
   the person means before creating or changing anything, and pass it in the
   tool's account parameter.

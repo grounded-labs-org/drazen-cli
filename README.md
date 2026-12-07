@@ -30,7 +30,13 @@ keys. Ask us to delete your data any time: https://drazen.ai/privacy
 
 ## Pricing
 
-$5 a month per Instagram account, billed annually.
+Free for one Instagram account, with no card: one live automation and 30 DMs
+a rolling 30 days.
+
+Pro is $59.99 a year (about $5 a month) and covers two Instagram accounts,
+with no DM cap. Three accounts $89.99, four $119.99, five $149.99.
+
+There is an iPhone app too: https://apps.apple.com/app/drazen/id6828881919
 
 ## Uninstall
 
