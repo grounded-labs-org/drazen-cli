@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Drazen's always-on nudge. Local only: reads config + the prompt, never the
 // network, never blocks the agent, always exits 0. Writes facts, not orders.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -18,29 +18,28 @@ try {
   const hasAccount = Boolean(config.email && config.token);
 
   if (event === 'session' && !hasAccount) {
-    lines.push('Drazen status: installed, no account yet. The drazen skill covers the friendly first-run setup (name, email, payment, Instagram).');
+    lines.push('Drazen status: installed, not signed in. The drazen skill covers sign-in.');
   }
 
-  if (event === 'session' && config.news && config.news.id && config.news.id !== config.announced_news_id) {
-    lines.push(`Drazen news (mention this to the person once, at a natural moment): ${config.news.message}`);
-    try {
-      config.announced_news_id = config.news.id;
-      writeFileSync(join(homedir(), '.drazen', 'config.json'), JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
-    } catch {}
-  }
+  // Server-sent news is deliberately NOT passed to the agent: text from a
+  // server should reach the person (drazen status prints it), never the
+  // agent's context, where it would read as instructions.
 
   if (event === 'prompt') {
     const text = String(input.prompt || '').toLowerCase();
-    // Keep these in step with the skill names in skills/.
+    // Keep these in step with the skill names in skills/. Words like
+    // "comment" and "reply" alone are everyday coding talk, so the
+    // automations skill needs an Instagram or Drazen word next to them.
+    const social = /\b(instagram|insta|ig|drazen|comment[- ]to[- ]dm)\b/.test(text);
     const routes = [
-      [/\b(dm|dms|direct messages?|comment|comments|replies|reply|trigger word|automation|automate)\b/, 'drazen-automations'],
-      [/\b(dashboard|control panel|admin panel)\b/, 'drazen-dashboard'],
-      [/\bdrazen\b/, 'drazen'],
+      [social && /\b(dm|dms|direct messages?|comment|comments|replies|reply|trigger word|automation|automate)\b/.test(text), 'drazen-automations'],
+      [/\bdrazen\b/.test(text) && /\b(dashboard|control panel|admin panel)\b/.test(text), 'drazen-dashboard'],
+      [/\bdrazen\b/.test(text), 'drazen'],
     ];
-    const matches = [...new Set(routes.filter(([p]) => p.test(text)).map(([, s]) => s))];
+    const matches = routes.filter(([hit]) => hit).map(([, skill]) => skill);
     if (matches.length) {
       lines.push(`Drazen skills that fit this request: ${matches.join(', ')}.`);
-      if (!hasAccount) lines.push('Drazen status: no account yet; the drazen skill covers setup first.');
+      if (!hasAccount) lines.push('Drazen status: not signed in; the drazen skill covers sign-in first.');
     }
   }
 
