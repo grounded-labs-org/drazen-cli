@@ -1,6 +1,6 @@
 ---
 name: drazen-automations
-description: Create and manage Instagram comment-to-DM automations with Drazen. Use when the person wants to auto-reply to comments, auto-DM commenters, set a trigger word on a post, run an automation on their next post, or manage existing automations. Trigger words - comment to DM, auto DM, trigger word, automation, auto reply.
+description: Create and manage Instagram comment-to-DM automations with Drazen. Use when the person wants to auto-reply to comments, auto-DM commenters, set a trigger word on a post, on every post or on their next post, reply to a DM keyword or a story reply, ask for a follow or an email before the link, read their collected contacts, or manage existing automations. Trigger words - comment to DM, auto DM, trigger word, automation, auto reply, story reply, DM keyword, contacts.
 ---
 
 # Drazen automations
@@ -23,6 +23,36 @@ Useful actions (run `tool` with no name for the full, current list):
 - `create_automation` — ALWAYS created paused; review with the person first
 - `activate_automation` — the explicit go-live moment
 - `pause_automation`, `update_automation`, `delete_automation`
+- `list_contacts` — emails people gave in a DM (Pro); `as_csv: true` to export
+
+The list shows every argument each action takes. Read it before telling the
+person something cannot be done.
+
+## Everything an automation can be
+
+Set with arguments on `create_automation`:
+
+- **A comment on one post**: `post_id`, or `latest: true`.
+- **Their next post**: `next_post: true`. Arms itself when they publish.
+- **Every post**: `all_posts: true`. Needs trigger words.
+- **A DM keyword** (Pro): `type: "dm_keyword"`. Someone messages the word,
+  Drazen replies. Needs trigger words.
+- **A story reply** (Pro): `type: "story_reply"`. Someone replies to a story,
+  Drazen DMs them. Trigger words are optional.
+- **Follow first** (Pro): `follow_first: true`. Non-followers are asked to
+  follow before the link goes out.
+- **Collect an email** (Pro): `collect_email: true`. The DM asks for their
+  email before the link. Read them back with `list_contacts`.
+- **Matching**: `match_mode` is `contains` (default) or `exact`.
+- **Button and link text**: `button_label`, `second_dm_message`, `link_label`.
+- **Public replies under the comment**: `comment_replies`, up to 10, rotated.
+
+`update_automation` changes the words and settings of an existing one. It
+cannot move an automation to another post or change its type: delete it and
+create a new one.
+
+Connecting or removing an Instagram account and billing happen in the
+browser, see the `drazen` skill.
 
 ## The flow that works
 
